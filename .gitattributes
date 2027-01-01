@@ -1,0 +1,5 @@
+# Text is stored and checked out with LF everywhere. gofmt rejects CRLF, so on a Windows checkout
+# with core.autocrlf=true (Git for Windows' default) `gofmt -l .` would list every Go file.
+* text=auto eol=lf
+*.go text eol=lf
+go.mod text eol=lf

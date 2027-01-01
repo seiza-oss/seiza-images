@@ -1,0 +1,3 @@
+# What `make build` gives.
+*.tar
+making-*/

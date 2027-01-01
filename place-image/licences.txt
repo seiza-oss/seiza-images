@@ -1,0 +1,22 @@
+This image holds only open-source software, unchanged but for files that were left out.
+
+What                          Licence                                   Its text
+Debian's packages (bash, Git, each its own: GPL, LGPL, BSD, MIT, PSF    /usr/share/doc/<package>/copyright, and the long
+gcc, Python, curl, ripgrep,   and others                                ones in /usr/share/common-licenses
+the C library and the rest)
+Go                            BSD, 3 clauses                            /usr/local/go/LICENSE
+Node.js, with what it brings  MIT, and those named in the file          /usr/local/share/doc/node/LICENSE
+npm                           Artistic License 2.0                      /usr/local/lib/node_modules/npm/LICENSE
+pnpm, with what it brings     MIT, and those named in the second file   /usr/local/share/doc/pnpm/LICENSE and THIRD-PARTY-NOTICES.md;
+                                                                        of its node_modules each in its own folder
+
+Where the sources are
+Debian's packages  In Debian's own archive as it was on the day that this image is made of, free for everybody. /etc/apt/sources.list
+                   names that day. Put "deb-src" in the place of "deb" there; then "apt-get update" and "apt-get source <package>"
+                   load the source of exactly the version that is here. "dpkg -l" lists the packages.
+Go                 https://go.dev/dl/ , go<version>.src.tar.gz ; "go version" says the version. Most of it is in /usr/local/go/src too.
+Node.js            https://nodejs.org/dist/ , v<version>/node-v<version>.tar.gz ; "node --version" says the version.
+npm                https://github.com/npm/cli , by the version that "npm --version" says.
+pnpm               https://github.com/pnpm/pnpm , by the version that "pnpm --version" says.
+
+There is no warranty, as the licences say.
