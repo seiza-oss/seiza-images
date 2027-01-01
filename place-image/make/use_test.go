@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// These tests need the built image: PLACE_IMAGE is the place-image.tar that `make build` wrote. README.md has the commands.
+// These tests need the built image: PLACE_IMAGE is the place-image.tar that the task `build` wrote, and the task `try` sets it.
 
 func builtFile(t *testing.T) string {
 	t.Helper()

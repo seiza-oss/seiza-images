@@ -1,0 +1,48 @@
+# The commands of this image. What they do is in README.md; the Taskfile above this folder includes this one.
+version: "3"
+
+vars:
+  TO: '{{.TO | default (joinPath .TASKFILE_DIR "built")}}'
+
+tasks:
+  check:
+    desc: Look at the format, vet, and run every test that needs no image
+    cmds:
+      # By two steps, so that a gofmt that is missing or fails is an error too.
+      - cmd: |
+          set -e
+          files="$(gofmt -l .)"
+          if [ -n "$files" ]; then echo "not formatted, gofmt -w does it:"; echo "$files"; exit 1; fi
+        silent: true
+      - go vet ./...
+      - go test -count=1 ./...
+
+  build:
+    desc: Build the image into a folder, built or TO=<full path>, look through it, and write packages.txt and digest.txt. Needs Docker
+    env:
+      TO: "{{.TO}}"
+    cmds:
+      - go run ./make build "$TO"
+
+  look:
+    desc: Look through an image, the built one or FILE=<full path>, for what must not be in it
+    env:
+      FILE: '{{.FILE | default (joinPath .TO "place-image.tar")}}'
+    cmds:
+      - go run ./make look "$FILE"
+
+  try:
+    desc: Use each tool of the built image without a network, and upload it to a registry on this machine. Needs Docker
+    env:
+      PLACE_IMAGE: '{{joinPath .TO "place-image.tar"}}'
+      PLACE_IMAGE_DOCKER: "1"
+    preconditions:
+      - sh: test -f "$PLACE_IMAGE"
+        msg: "There is no image yet: run the task build first"
+    cmds:
+      - go test -count=1 -v -run 'TestBuiltImage|TestInDocker|TestUpload' ./make ./workflow
+
+  outdated:
+    desc: Say which parts of the image are not the newest, and end with an error if any is. Needs Docker
+    cmds:
+      - go run ./make outdated

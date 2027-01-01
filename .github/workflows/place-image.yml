@@ -3,6 +3,8 @@
 # Two jobs, since what is built is not trusted with a right to write: `build` runs the code of a pull request and can only read;
 # `publish` can write packages, and runs nothing that was built and no file of this repository.
 #
+# What `build` runs are the tasks of Taskfile.yml, the same ones that a person runs.
+#
 # place-image/workflow has a test with the rules for this file, and a copy of it: a change here is made there too.
 # Actions are pinned by commit; the comment after each pin is the tag it was taken from.
 name: place-image
@@ -12,6 +14,8 @@ on:
     paths:
       - "place-image/**"
       - ".github/**"
+      - "Taskfile.yml"
+      - "tools/**"
   workflow_dispatch:
 
 permissions:
@@ -27,15 +31,12 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
-    defaults:
-      run:
-        working-directory: place-image
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # The release that packs the image is the Dockerfile's: `make build` fetches it if this is another one.
+      # The release that packs the image is the Dockerfile's: the task `build` fetches it if this is another one.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27.x"
@@ -43,20 +44,17 @@ jobs:
           cache: false
 
       - name: Check
-        run: test -z "$(gofmt -l .)" && go vet ./... && go test -count=1 ./...
+        run: go -C tools tool task check
 
       # It looks through the image as well, and refuses it if anything is in it that must not be.
       - name: Build
-        run: go run ./make build "$RUNNER_TEMP/image"
+        run: go -C tools tool task build TO="$RUNNER_TEMP/image"
 
       - name: It is the image that packages.txt and digest.txt name
-        run: git diff --exit-code -- packages.txt digest.txt
+        run: git diff --exit-code -- place-image/packages.txt place-image/digest.txt
 
       - name: Try each tool without a network, and the upload to a registry on this machine
-        env:
-          PLACE_IMAGE: ${{ runner.temp }}/image/place-image.tar
-          PLACE_IMAGE_DOCKER: "1"
-        run: go test -count=1 -v -run 'TestBuiltImage|TestInDocker|TestUpload' ./make ./workflow
+        run: go -C tools tool task try TO="$RUNNER_TEMP/image"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
