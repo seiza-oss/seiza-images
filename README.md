@@ -6,6 +6,24 @@ Public Linux images for [seiza](https://github.com/seiza-oss). Each has a folder
 |---|---|
 | [`place-image`](place-image/README.md), `ghcr.io/seiza-oss/place-image` | The Linux in which the commands of coding agents run, each in a closed-off place |
 
+## Commands
+They stand in [`Taskfile.yml`](Taskfile.yml), for [Task](https://taskfile.dev), and do the same on Windows and on Linux. With Go alone, in this
+folder; the first time it builds Task, which takes a minute or more:
+
+    go -C tools tool task check
+
+| Task | |
+|---|---|
+| `check` | The format, `go vet`, and every test that needs no image |
+| `build` | The image into the folder `place-image/built`. Needs Docker |
+| `try` | Each tool of the built image without a network, and its upload to a registry on this machine. Needs Docker |
+| `outdated` | What is pinned here and is not the newest. Needs Docker |
+
+- `--list` in place of a name lists them. Who has Task installed can write `task check`; the version that counts is the one in
+  [`tools/go.mod`](tools/go.mod), which is a module of its own, so that the images' programs get none of what Task needs.
+- `build` and `try` take another folder by its full path: `go -C tools tool task build TO=<folder>`.
+- Each image has a Taskfile in its folder, which the first one includes. None is included from the network, and a test refuses it.
+
 ## place-image
 - **In it:** Debian 13 with bash, Git, Python 3, ripgrep, curl and gcc; Go; Node with npm; pnpm. For x64.
 - **Not in it:** anything of seiza's own, a C++ compiler, `make`, a browser, a database.
@@ -14,9 +32,8 @@ Public Linux images for [seiza](https://github.com/seiza-oss). Each has a folder
 
 **Build it again and compare.** The same source gives the same image, to the byte. With Go, Docker and the internet:
 
-    cd place-image
-    go run ./make build <folder>
-    git diff --exit-code digest.txt
+    go -C tools tool task build
+    git diff --exit-code place-image/digest.txt
 
 `digest.txt` is the digest by which the registry has the image too, `ghcr.io/seiza-oss/place-image@sha256:<digest>`.
 

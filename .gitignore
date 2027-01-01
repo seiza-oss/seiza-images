@@ -1,3 +1,5 @@
-# What `make build` gives.
+# What the task `build` gives, and what Task remembers.
 *.tar
 making-*/
+built/
+.task/

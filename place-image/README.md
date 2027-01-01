@@ -15,7 +15,7 @@ One Linux for the commands of coding agents, whatever the project: what a comman
 
 ## Licences
 The image says itself what is in it, under which licences and where the sources are: [`licences.txt`](licences.txt), in the image at
-`/usr/share/doc/licences.txt`. `make build` refuses an image in which the licence of any part is missing.
+`/usr/share/doc/licences.txt`. The task `build` refuses an image in which the licence of any part is missing.
 
 | | Licence | Sources |
 |---|---|---|
@@ -26,11 +26,11 @@ The image says itself what is in it, under which licences and where the sources 
 | pnpm | MIT, and those that its `THIRD-PARTY-NOTICES.md` names | <https://github.com/pnpm/pnpm> |
 
 ## Building it
-In this folder, on Windows or Linux, with Go, Docker and the internet; no sign-in:
+In the folder above this one, on Windows or Linux, with Go, Docker and the internet; no sign-in:
 
-    go run ./make build <folder>
+    go -C tools tool task build
 
-The folder then has `place-image.tar`, a tar of the form
+The folder `place-image/built`, or the one of `TO=<full path>`, then has `place-image.tar`, a tar of the form
 "[OCI image layout](https://github.com/opencontainers/image-spec/blob/main/image-layout.md)". It writes `packages.txt` and
 [`digest.txt`](digest.txt) too, which are committed. The digest is that of the image's manifest, by which a registry has it as well.
 
@@ -40,7 +40,7 @@ to other bytes; `build` fetches that one if need be.
 **Nothing of the computer that built it is in it.** Before `build` gives a file away it goes through all of it, unpacked: the names, the
 links, the contents, the configuration and what the packing says. By itself, for a file from anywhere:
 
-    go run ./make look <file>
+    go -C tools tool task place-image:look FILE=<full path>
 
 - **It refuses** seiza's words and paths; this computer's name; the folders of the person, of the source, of the image, and the one that it is run in,
   with any drive and either slash; a missing licence; and in the configuration every key and every value that `build` does not write.
@@ -55,9 +55,9 @@ All of it, at the top of the [`Dockerfile`](Dockerfile) and nowhere else: the ba
 packages by a day of its archive, whose two lists have their sums there. A sum that does not fit ends the build. No step but apt's has a
 network, and `TestAllIsPinned` refuses every line that it does not know.
 
-    go run ./make outdated
+    go -C tools tool task outdated
 
-says what is old, and ends with an error if anything is. It asks go.dev, nodejs.org (the same major version), npm, Docker Hub and Debian (the
+says what is old, and ends with an error if anything of the image is; of a newer Task it only tells. It asks go.dev, nodejs.org (the same major version), npm, Docker Hub and Debian (the
 same release), and needs Docker. To take something newer, change its lines, build, and commit `packages.txt` and `digest.txt` with them:
 
 | | Where its sum is |
@@ -78,12 +78,13 @@ A maintainer starts [`place-image.yml`](../.github/workflows/place-image.yml) on
 - GitHub's label that ties an image to a repository is not in it, on purpose: it would change the digest with every address.
 
 `workflow/workflow_test.go` holds every workflow of this repository to these rules. Each has a copy in `workflow/testdata`, and a change is made in both.
+`workflow/taskfile_test.go` refuses a Taskfile that includes anything but a folder of this repository.
 
 ## Tests
-`go test ./...` has what needs no image. For the rest `PLACE_IMAGE` is the full path of a `place-image.tar` built of the same source:
+The task `check` has what needs no image. `try` has the rest, with the `place-image.tar` that `build` made of the same source:
 
 | | |
 |---|---|
-| `go test ./make -run TestBuiltImage` | Nothing of seiza's or of this computer is in it, and every licence is |
-| `PLACE_IMAGE_DOCKER=1`, `go test ./make -run TestInDocker` | Every tool works without a network, and nothing can be written to |
-| `PLACE_IMAGE_DOCKER=1`, `go test ./workflow -run TestUpload` | The workflow's own lines give a registry on 127.0.0.1 the image, and its digest there is the same |
+| `TestBuiltImage` | Nothing of seiza's or of this computer is in it, and every licence is |
+| `TestInDocker` | Every tool works without a network, and nothing can be written to |
+| `TestUpload` | The workflow's own lines give a registry on 127.0.0.1 the image, and its digest there is the same |

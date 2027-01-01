@@ -61,7 +61,7 @@ var (
 	// foreign starts a value that YAML reads otherwise than it looks: a map or a list on one line, an anchor, an alias, a tag.
 	foreign = regexp.MustCompile(`^(- )?([\w-]+: +)?[{\[&*!?]`)
 	// execution is what could run a file of the repository or of the image.
-	execution = regexp.MustCompile(`\bgo (run|test|build|generate|tool|install|vet)\b|\bdocker\b|\b(bash|sh|source|eval|exec|make|node|python3?|chmod)\b|(^|[\s;&|("'])\.{1,2}[/ ]|GITHUB_WORKSPACE|^uses: \./`)
+	execution = regexp.MustCompile(`\bgo (-C \S+ )?(run|test|build|generate|tool|install|vet)\b|\btask\b|\bdocker\b|\b(bash|sh|source|eval|exec|make|node|python3?|chmod)\b|(^|[\s;&|("'])\.{1,2}[/ ]|GITHUB_WORKSPACE|^uses: \./`)
 )
 
 // breaches gives each rule that a workflow breaks, with the line or the job.
@@ -188,6 +188,7 @@ func TestBreaches(t *testing.T) {
 		script  = "          oras=\"$RUNNER_TEMP/oras/oras\"\n"
 		cond    = "    needs: build\n    " + onlyMain + "\n"
 		address = "          ADDRESS: ghcr.io/seiza-oss/place-image\n"
+		try     = "        run: go -C tools tool task try TO=\"$RUNNER_TEMP/image\"\n"
 	)
 	for name, c := range map[string]struct{ old, new, rule string }{
 		"a secret":                         {address, address + "          T: ${{ secrets.PUBLISH }}\n", secret},
@@ -207,7 +208,7 @@ func TestBreaches(t *testing.T) {
 		"the workflow says no rights":      {"permissions:\n  contents: read\n\nconcurrency", "concurrency", noRights},
 		"every job writes":                 {"permissions:\n  contents: read\n\nconcurrency", "permissions:\n  packages: write\n\nconcurrency", writes},
 		"publishing writes more":           {"      packages: write\n", "      packages: write\n      contents: write\n", writes},
-		"the building job has the token":   {"          PLACE_IMAGE_DOCKER: \"1\"\n", "          PLACE_IMAGE_DOCKER: \"1\"\n" + token, tokenInHand},
+		"the building job has the token":   {try, "        env:\n" + token + try, tokenInHand},
 		"a self-hosted machine":            {build, "  build:\n    runs-on: self-hosted\n", machine},
 		"a self-hosted machine, listed":    {build, "  build:\n    runs-on: [self-hosted, linux]\n", unreadable},
 		"a machine that a variable names":  {publish, strings.Replace(publish, "ubuntu-latest", "${{ vars.RUNS_ON }}", 1), machine},
@@ -217,6 +218,9 @@ func TestBreaches(t *testing.T) {
 		"an action by a short commit":      {pin, "actions/setup-go@d8cbb80 # v7.1.0", unpinned},
 		"a commit without its tag":         {pin, "actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5", unpinned},
 		"publishing runs the code here":    {script, script + "          go run ./make look \"$file\"\n", runsBuilt},
+		"publishing runs a task":           {script, script + "          go -C tools tool task build\n", runsBuilt},
+		"publishing runs Go elsewhere":     {script, script + "          go -C place-image run ./make look \"$file\"\n", runsBuilt},
+		"publishing runs Task itself":      {script, script + "          task build\n", runsBuilt},
 		"publishing runs a file":           {script, script + "          ./place-image/publish\n", runsBuilt},
 		"publishing starts the image":      {script, script + "          docker run place-image\n", runsBuilt},
 	} {

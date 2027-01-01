@@ -1,0 +1,38 @@
+# The commands of this repository, run by Task (https://taskfile.dev). With Go alone: `go -C tools tool task <name>`.
+# tools/go.mod pins Task. An image has its own Taskfile in its folder, and is named here under `includes` and in each task below.
+# Nothing is included from the network, and TestTaskfiles in place-image/workflow refuses it.
+version: "3"
+
+includes:
+  place-image:
+    taskfile: ./place-image
+    dir: ./place-image
+
+tasks:
+  check:
+    desc: Look at the format, vet, and run every test that needs no image
+    cmds:
+      - task: place-image:check
+
+  build:
+    desc: Build the image into a folder, place-image/built or TO=<full path>. Needs Docker
+    cmds:
+      - task: place-image:build
+
+  try:
+    desc: Use each tool of the built image without a network, and upload it to a registry on this machine. Needs Docker
+    cmds:
+      - task: place-image:try
+
+  outdated:
+    desc: Say what is pinned here and is not the newest. Needs Docker
+    cmds:
+      - task: task-itself
+      - task: place-image:outdated
+
+  # A newer Task is told of, and is no error.
+  task-itself:
+    internal: true
+    dir: tools
+    cmds:
+      - go list -m -u github.com/go-task/task/v3
