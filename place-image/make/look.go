@@ -74,6 +74,10 @@ func here(made string) (words []word, err error) {
 
 const short = 6
 
+// everybodys are folders that say nothing of anybody: every Linux has the first, and every machine of GitHub's the second, so programs
+// that their makers build there have its name in them. Only the folder itself is passed over: one below it is looked for, whole.
+var everybodys = []string{"/root", "/home/runner"}
+
 // wordsOf has a folder without its drive, which other programs write in other ways: `C:\`, `/c/`, `/mnt/c/`.
 func wordsOf(host string, folders map[string]string) (words []word, err error) {
 	add := func(text string) {
@@ -89,8 +93,8 @@ func wordsOf(host string, folders map[string]string) (words []word, err error) {
 	// In one order, so that the same folders give the same error.
 	for _, what := range slices.Sorted(maps.Keys(folders)) {
 		folder := folders[what]
-		if folder == "/root" {
-			continue // every Linux has it, and it says nothing of anybody
+		if slices.Contains(everybodys, folder) {
+			continue
 		}
 		if len(folder) >= 2 && folder[1] == ':' {
 			folder = folder[2:]

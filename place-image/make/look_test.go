@@ -186,7 +186,33 @@ func TestWordsOf(t *testing.T) {
 			t.Errorf("%q and %q cannot be looked for, and nobody says so: %+v", c.host, c.folder, words)
 		}
 	}
-	// However another program writes the folder.
+	// What every machine of GitHub's has says nothing, and a folder below it does, or one that only begins with the same letters.
+	words, err = wordsOf("builder-7", map[string]string{"a": "/home/runner", "b": "/home/runner/work/x", "c": "/home/runner2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for text, want := range map[string]bool{
+		"/home/runner/.cache/y": false, "/home/runner": false, "/home/runner/work/other": false,
+		"/home/runner/work/x/main.go": true, `\home\runner\work\x`: true, "/home/runner2": true,
+	} {
+		found := false
+		f := &finder{words: words, say: func(string) { found = true }}
+		if _, err := f.Write([]byte(text)); err != nil {
+			t.Fatal(err)
+		}
+		if found != want {
+			t.Errorf("%s is found: %v, want %v", text, found, want)
+		}
+	}
+}
+
+// TestSeenHowever: a folder is found however another program writes it.
+func TestSeenHowever(t *testing.T) {
+	t.Parallel()
+	words, err := wordsOf("atlas", map[string]string{"a": `C:\Users\Name`})
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, text := range []string{`C:\Users\Name\x`, "c:/users/name", "/c/Users/name/x", "/mnt/c/Users/name", `"C:\\Users\\Name"`} {
 		found := false
 		f := &finder{words: words, say: func(string) { found = true }}

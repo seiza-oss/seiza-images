@@ -46,7 +46,8 @@ links, the contents, the configuration and what the packing says. By itself, for
   with any drive and either slash; a missing licence; and in the configuration every key and every value that `build` does not write.
 - **A word under six letters** (a computer named `atlas`, a folder `/src`) counts only where neither a letter nor a digit is beside it.
 - **What it cannot look for is an error**: if this computer does not tell its name or a folder, if a folder is the top of a disk, or outside this
-  module, where it does not find the source. Only `/root` is passed over, since every Linux has it.
+  module, where it does not find the source. Only `/root` and `/home/runner` are passed over, and nothing below
+  them is: every Linux has the one and every machine of GitHub's the other, so they say nothing of anybody.
 - **It does not see** the person's name alone, what is packed inside the image once more, and what is of another computer than the one it runs on.
 
 ## What is pinned
