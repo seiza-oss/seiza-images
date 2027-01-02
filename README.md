@@ -1,3 +1,5 @@
+![seiza: constellations joined by lines, with the name in brush strokes, 星座, せいざ, SEIZA](banner.webp)
+
 # seiza-images
 
 Public Linux images for [seiza](https://github.com/seiza-oss). Each has a folder and an address of its own.
@@ -49,4 +51,5 @@ tries the image, and publishes nothing.
 **A tag can be moved, a digest cannot.** Name the digest if it matters what you run; seiza goes by the digest alone.
 
 ## Licence
-What is in this repository: [Apache-2.0](LICENSE). What is in an image has its own licences, see there.
+What is in this repository: [Apache-2.0](LICENSE). The picture at the top was made with an open-weight image model, and is under the same licence.
+What is in an image has its own licences, see there.
